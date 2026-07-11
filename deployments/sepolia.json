@@ -1,0 +1,81 @@
+{
+  "network": "sepolia",
+  "ethChainId": 11155111,
+  "deployedAt": "2026-07-10",
+  "deployer": "0x61baea364F9E7159696fC89231C6AD0060994451",
+  "SOSBridge": "0x862Bc5c5BEa4a32020dc450390Fc25d75BE79e93",
+  "WrappedSOS": "0x921c533e52Cf9F1c49D0b17252cbE73221FE2FFf",
+  "deployTx": "0x2706d2b123b7f245bdc9277a175916ea9bdd8aabf80b8d0258f892bfb8e819a7",
+  "deployBlock": 11244918,
+  "constructorArgs": {
+    "verifier": "0x7c19C9FEEA4530409404E38249eF30a6AcA2ed23",
+    "batchGuestImageId": "0x4ff2d68113f1e7ca246bc5ce5e5db22b7b4ffd2b28d696e0b15aee59761c5dfb",
+    "valsetTransitionImageId": "0xd9919e2f3f3964d01766cf4d192113cdce3bf2062b32e43d490bfed2465db1eb",
+    "genesisValidatorSetHash": "0x2d0c961c78f083fc357cd02f6fc1d85fa0c7764530d88383e51fe1089d6c1b1e",
+    "genesisEpoch": 7,
+    "expectedChainId": 5459795,
+    "sosGenesisTimestamp": 0,
+    "sosBlockTimeSecs": 0,
+    "claimWindowSecs": 0,
+    "maxTvlSats": 1000000000000,
+    "maxDepositSats": 100000000000
+  },
+  "genesisV2": {
+    "description": "TVL-limited Sepolia deployment for the fresh three-validator testnet. expectedChainId 5459795 = 0x534F53 ('SOS'). genesisValidatorSetHash was fetched independently from all three candidate nodes and confirmed at finalized height 765 / epoch 7. maxTvlSats is 10,000 SOS and maxDepositSats is 1,000 SOS. claimWindowSecs is zero because SOS-side timeout refunds are consensus-disabled for this lifecycle.",
+    "supersedes": [
+      "0xeaaA5006DAbb1522bE7A4ba2341140BA52392F00 (2026-07-09, uncapped bridge used for the completed historical E2E rehearsal)",
+      "0x258a884Acb85d3773b3752DefE8702D8af84Ec09 (2026-07-07, prior genesis-v2 deployment with the retired validator set and guest image ids)",
+      "0xABac75C9d0f525b172CDA3b79fE50782C31a52B4 (2026-07-05, expectedChainId 4346192 'BQP', pre-rebrand chain)",
+      "0xA15D11c626e2BDEEdD6CBbc4398E793C2a3f8D69 (2026-07-04, expectedChainId 4346192, prior testnet valset 0x1bfb2c21)",
+      "0xEd72175059fBc485Af30C8d86c6CBb0B8b970C99 (2026-06-17, stale pre-finality batchGuestImageId 0x66f1ebe6, e2e test valset)"
+    ]
+  },
+  "publicValidatorSetRehearsal": {
+    "completedAt": "2026-07-11",
+    "oldWitnessHeight": 765,
+    "oldEpoch": 7,
+    "oldValidatorSetHash": "0x2d0c961c78f083fc357cd02f6fc1d85fa0c7764530d88383e51fe1089d6c1b1e",
+    "newWitnessHeight": 22600,
+    "newEpoch": 226,
+    "newValidatorSetHash": "0x590245325727d59811a815950b9f47c28ffa938d61b66fa696896fd06d5b4de2",
+    "transitionTx": "0x1ee9977527f38217f45f29d31a9c7d07d53d318d462cb923924c5959f15b93ff",
+    "transitionBlock": 11246280,
+    "v1LockId": "0x65e77256b0235bf195c5d07440fe80d3fd4706830e1a5ec36e85c6ac5cb44e5d",
+    "v1DepositTx": "0x491ddd6e55766e7ee2b4e0c6c674a7184997bef7933a442c4154c38962625f2c",
+    "v1DepositBlock": 11246287,
+    "negativeCalls": {
+      "transitionReplay": "reverted",
+      "staleV0Deposit": "ValidatorSetMismatch() / 0x2dff06f0",
+      "v1DepositReplay": "LockAlreadyProcessed(bytes32) / 0xaed9f6ab"
+    },
+    "observedState": {
+      "currentEpoch": 226,
+      "validatorSetHash": "0x590245325727d59811a815950b9f47c28ffa938d61b66fa696896fd06d5b4de2",
+      "lastProcessedHeight": 26257,
+      "totalMinted": 1200000,
+      "totalBurned": 500000,
+      "wSOSTotalSupply": 700000,
+      "outstandingTvl": 700000
+    }
+  },
+  "imageIds_u32le": {
+    "comment": "Docker-canonical under RISC0 5.0.0-rc.1 / r0.1.91.1 and cross-machine verified. bytes32 is the eight u32 words serialized little-endian in order (risc0 Digest).",
+    "consensus": "[4173030884,1872109937,2106032512,1429048843,24314271,743546997,555247936,1788681016]",
+    "epoch_checkpoint": "[630998294,100979427,773665284,1130721459,4056920177,469064962,632719109,1704884104]",
+    "valset_transition": "[798921177,3496229183,1305437719,3440582937,116538318,1038365227,3539864393,3954269510]",
+    "eth_burn_finality": "[205867920,2378047691,1101445782,3830853834,4292085062,1827419388,2708943266,3277490582]",
+    "bridge_batch": "[2178347599,3404198163,3469044516,733109598,738021243,3767981608,1508793009,4217183350]",
+    "consensus_bytes32": "0xe465bbf87121966f8081877d0b8e2d559f01730175a0512c40691821381b9d6a",
+    "epoch_checkpoint_bytes32": "0x16459c25e3d2040604321d2eb370654371b0cff1025df51b0587b62588779e65",
+    "bridge_batch_bytes32": "0x4ff2d68113f1e7ca246bc5ce5e5db22b7b4ffd2b28d696e0b15aee59761c5dfb",
+    "valset_transition_bytes32": "0xd9919e2f3f3964d01766cf4d192113cdce3bf2062b32e43d490bfed2465db1eb",
+    "eth_burn_bytes32": "0x904b450ccb20be8d96baa641ca3056e44605d4fffc34ec6ca23177a196895ac3"
+  },
+  "notes": [
+    "The verifier 0x7c19C9FEEA... is the RiscZeroGroth16Verifier deployed with our risc0-zkvm 5.0.0-rc.1 control IDs (on-chain SELECTOR() == 0xef6cb709, matching our receipts). It is image-id-agnostic and reused across re-deploys.",
+    "wSOS is deployed BY the SOSBridge constructor with the bridge as sole minter/burner (immutable, no admin).",
+    "The node's consensus-trusted GENESIS_ETH_BRIDGE is pinned to this SOSBridge for ETH->SOS withdrawals. The independently derived Sepolia sync-committee roots remain the light-client trust anchors.",
+    "Migration is a coordinated fresh-testnet cutover with no dual intake. The superseded contract remains historical and is not watched by the new relayer.",
+    "Deployment receipt status is 1 at Sepolia block 11244918. On-chain getters, bytecode, immutable wSOS bridge ownership, zero initial supply and both TVL limits were independently read back after deployment."
+  ]
+}

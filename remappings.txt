@@ -1,0 +1,5 @@
+@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/
+forge-std/=lib/openzeppelin-contracts/lib/forge-std/src/
+ds-test/=lib/openzeppelin-contracts/lib/forge-std/lib/ds-test/src/
+openzeppelin/=lib/openzeppelin-contracts/
+risc0/=lib/risc0/
