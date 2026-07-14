@@ -1,18 +1,23 @@
 {
   "network": "sepolia",
   "ethChainId": 11155111,
-  "deployedAt": "2026-07-10",
+  "deployedAt": "2026-07-12",
+  "status": "paused-validator-set-reconciliation",
+  "operationsEnabled": false,
+  "statusObservedAt": "2026-07-14",
+  "bridgeProtocolVersion": 2,
   "deployer": "0x61baea364F9E7159696fC89231C6AD0060994451",
-  "SOSBridge": "0x862Bc5c5BEa4a32020dc450390Fc25d75BE79e93",
-  "WrappedSOS": "0x921c533e52Cf9F1c49D0b17252cbE73221FE2FFf",
-  "deployTx": "0x2706d2b123b7f245bdc9277a175916ea9bdd8aabf80b8d0258f892bfb8e819a7",
-  "deployBlock": 11244918,
+  "SOSBridge": "0x79C524691423090350B68be2CfA191d9ad0cF1fD",
+  "WrappedSOS": "0x41AAD48EA380C3BD8B2FCa965c30b2da8C7DdAA1",
+  "bridgeDomain": "0x23e5ab115e3de1b8e0f2c93cf172acc319b04f290a0db0a8d3574ba57f4c67f5",
+  "deployTx": "0xee53361a084d65a018873e64baea13c903239b6a87e81b1c0ada3a516d8cbac1",
+  "deployBlock": 11257872,
   "constructorArgs": {
     "verifier": "0x7c19C9FEEA4530409404E38249eF30a6AcA2ed23",
-    "batchGuestImageId": "0x4ff2d68113f1e7ca246bc5ce5e5db22b7b4ffd2b28d696e0b15aee59761c5dfb",
-    "valsetTransitionImageId": "0xd9919e2f3f3964d01766cf4d192113cdce3bf2062b32e43d490bfed2465db1eb",
-    "genesisValidatorSetHash": "0x2d0c961c78f083fc357cd02f6fc1d85fa0c7764530d88383e51fe1089d6c1b1e",
-    "genesisEpoch": 7,
+    "batchGuestImageId": "0x20e2c3f9b7dbc09768cebf5959d0ce76f140b56513a23d741e719fb2d3d8fd33",
+    "valsetTransitionImageId": "0xd0936cc417617e785bdcfcb7943304ab1a0fa1dbc97c4d428e51a62d9f293820",
+    "genesisValidatorSetHash": "0x3258a5a7ed0161ab5634d210cf2ede35c30d3c13365143b3e6f704f1bb5f7a38",
+    "genesisEpoch": 0,
     "expectedChainId": 5459795,
     "sosGenesisTimestamp": 0,
     "sosBlockTimeSecs": 0,
@@ -21,8 +26,39 @@
     "maxDepositSats": 100000000000
   },
   "genesisV2": {
-    "description": "TVL-limited Sepolia deployment for the fresh three-validator testnet. expectedChainId 5459795 = 0x534F53 ('SOS'). genesisValidatorSetHash was fetched independently from all three candidate nodes and confirmed at finalized height 765 / epoch 7. maxTvlSats is 10,000 SOS and maxDepositSats is 1,000 SOS. claimWindowSecs is zero because SOS-side timeout refunds are consensus-disabled for this lifecycle.",
+    "description": "Staged bridge-protocol V2 cutover for the coordinated fresh public testnet. The existing generation-2 validator set is preserved, while bridge routes and audited legacy backing change the genesis app state. V1 intake is empty at usable heights; V1 remains release-trusted for drain and V2 intake begins at height 1. maxTvlSats is 10,000 SOS and maxDepositSats is 1,000 SOS. claimWindowSecs is zero because SOS-side timeout refunds are consensus-disabled for this lifecycle.",
+    "networkGeneration": 2,
+    "activationStatus": "operationally paused on 2026-07-14 pending a proven validator-set transition; the 2026-07-12 bidirectional E2E remains historical evidence",
+    "activationHeight": 1,
+    "activeGenesisSha256": "fc0ae56044642f14f5eee71ef165fea5d0868fdc260c9fd15b4acd5f13805e21",
+    "activationEvidence": {
+      "completedAt": "2026-07-12",
+      "verifyOnlyNodeSha256": "94b7532f4ed2e5594705d805c340cfb500c91ee46aaf464840d97a5dfe35265b",
+      "relayerSha256": "1baab25d1a4cbb2e9cc6651088bda3823345384eeadef433f92f3f016bf179e7",
+      "v2LockId": "0x61828f9a89866d404baa4a46692d4de37b0ac5ffe9f8eb85b15ceba9c17f38dd",
+      "depositTx": "0x4aad6edf45c311cb28492cb1f79016a8a781b5a429b92d97c5f2896ac15864f0",
+      "burnTx": "0x7943ba51caa89fa7a59d7490a95e2e3402c1f0b27ce46eeb742ec55a4c71f3b4",
+      "releaseTx": "0xc67ff0c50b1da3d8f0d45447f887db880ebab5308b1d5bc0412ecd9a9742c158",
+      "grossDepositSats": 1000000,
+      "burnAndReleaseSats": 500000,
+      "finalV2OutstandingSats": 500000,
+      "finalSosBridgeLockedSats": 3010000,
+      "publicProbe": "ok",
+      "requiredRelayerMonitor": "ok"
+    },
+    "legacyDrain": {
+      "SOSBridge": "0x946BBC3e2de973DA3f3ac194c9d8e9298a576c3E",
+      "WrappedSOS": "0x8BC577952e5179231474ac802FbdE2Db86e0dF61",
+      "finalMintedSats": 1002020000,
+      "finalBurnedSats": 999510000,
+      "migratedBridgeLockedSats": 2510000,
+      "processedBurnCount": 3,
+      "intakePolicy": "no post-genesis intake; release route remains active"
+    },
     "supersedes": [
+      "0x946BBC3e2de973DA3f3ac194c9d8e9298a576c3E (2026-07-11, generation-2 V1 bridge; 2,510,000 sats of wSOS backing migrated into the fresh genesis)",
+      "0xF0aF05864Cf3e60F85F4bdb5C0cda74Da4716149 (2026-07-11, zero-supply pre-generation-2 deployment; retired before public intake)",
+      "0x862Bc5c5BEa4a32020dc450390Fc25d75BE79e93 (2026-07-10, V0 public rehearsal; final outstanding TVL and wSOS supply 700,000 sats)",
       "0xeaaA5006DAbb1522bE7A4ba2341140BA52392F00 (2026-07-09, uncapped bridge used for the completed historical E2E rehearsal)",
       "0x258a884Acb85d3773b3752DefE8702D8af84Ec09 (2026-07-07, prior genesis-v2 deployment with the retired validator set and guest image ids)",
       "0xABac75C9d0f525b172CDA3b79fE50782C31a52B4 (2026-07-05, expectedChainId 4346192 'BQP', pre-rebrand chain)",
@@ -30,7 +66,7 @@
       "0xEd72175059fBc485Af30C8d86c6CBb0B8b970C99 (2026-06-17, stale pre-finality batchGuestImageId 0x66f1ebe6, e2e test valset)"
     ]
   },
-  "publicValidatorSetRehearsal": {
+  "supersededPublicValidatorSetRehearsal": {
     "completedAt": "2026-07-11",
     "oldWitnessHeight": 765,
     "oldEpoch": 7,
@@ -59,23 +95,29 @@
     }
   },
   "imageIds_u32le": {
-    "comment": "Docker-canonical under RISC0 5.0.0-rc.1 / r0.1.91.1 and cross-machine verified. bytes32 is the eight u32 words serialized little-endian in order (risc0 Digest).",
-    "consensus": "[4173030884,1872109937,2106032512,1429048843,24314271,743546997,555247936,1788681016]",
+    "comment": "Docker-canonical under RISC0 5.0.0-rc.1 / the digest-pinned r0.1.91.1 builder. A fully clean build reproduced all eight pin gates after isolating bridge-only code from unrelated guests; independent lab reproduction of the two new bridge IDs remains a mainnet gate. bytes32 is the eight u32 words serialized little-endian in order (risc0 Digest).",
+    "consensus": "[366129816,2532967512,44608556,3155388149,2558307535,1593633160,876386673,3255644399]",
     "epoch_checkpoint": "[630998294,100979427,773665284,1130721459,4056920177,469064962,632719109,1704884104]",
-    "valset_transition": "[798921177,3496229183,1305437719,3440582937,116538318,1038365227,3539864393,3954269510]",
-    "eth_burn_finality": "[205867920,2378047691,1101445782,3830853834,4292085062,1827419388,2708943266,3277490582]",
-    "bridge_batch": "[2178347599,3404198163,3469044516,733109598,738021243,3767981608,1508793009,4217183350]",
-    "consensus_bytes32": "0xe465bbf87121966f8081877d0b8e2d559f01730175a0512c40691821381b9d6a",
+    "valset_transition": "[3295450064,2021548311,3086802011,2869179284,3684765466,1112374473,765874574,540551583]",
+    "eth_burn_finality": "[2748123877,4011308975,3612574555,3135049187,3149730824,1252298479,2748913909,4089365737]",
+    "privacy": "[2793639033,3145576463,2025568019,4082418898,695579589,2743296923,736811826,3583285257]",
+    "tx_inclusion": "[4037070295,1905442711,436244635,3166747720,3391199886,3623940821,3868268765,2005073400]",
+    "bridge_batch": "[4190364192,2545998775,1505742440,1993265241,1706377457,1950196243,2996793630,872274131]",
+    "consensus_bytes32": "0x98b2d2155804fa962caca802f56613bccfac7c9888e9fc5e71993c34ef300dc2",
     "epoch_checkpoint_bytes32": "0x16459c25e3d2040604321d2eb370654371b0cff1025df51b0587b62588779e65",
-    "bridge_batch_bytes32": "0x4ff2d68113f1e7ca246bc5ce5e5db22b7b4ffd2b28d696e0b15aee59761c5dfb",
-    "valset_transition_bytes32": "0xd9919e2f3f3964d01766cf4d192113cdce3bf2062b32e43d490bfed2465db1eb",
-    "eth_burn_bytes32": "0x904b450ccb20be8d96baa641ca3056e44605d4fffc34ec6ca23177a196895ac3"
+    "bridge_batch_bytes32": "0x20e2c3f9b7dbc09768cebf5959d0ce76f140b56513a23d741e719fb2d3d8fd33",
+    "valset_transition_bytes32": "0xd0936cc417617e785bdcfcb7943304ab1a0fa1dbc97c4d428e51a62d9f293820",
+    "eth_burn_bytes32": "0xe50acda3afb717ef5b8353d7e30dddba0814bdbbef8ea44af518d9a3e9c4bef3",
+    "privacy_bytes32": "0x798c83a60fb07dbb13b7bb78d2c454f3c5b375299b6383a332dbea2b099894d5",
+    "tx_inclusion_bytes32": "0xd7cda0f097bf92719b90001a48bcc0bc8e9a21cad5f200d8dd1891e6f8fd8277"
   },
   "notes": [
     "The verifier 0x7c19C9FEEA... is the RiscZeroGroth16Verifier deployed with our risc0-zkvm 5.0.0-rc.1 control IDs (on-chain SELECTOR() == 0xef6cb709, matching our receipts). It is image-id-agnostic and reused across re-deploys.",
     "wSOS is deployed BY the SOSBridge constructor with the bridge as sole minter/burner (immutable, no admin).",
-    "The node's consensus-trusted GENESIS_ETH_BRIDGE is pinned to this SOSBridge for ETH->SOS withdrawals. The independently derived Sepolia sync-committee roots remain the light-client trust anchors.",
-    "Migration is a coordinated fresh-testnet cutover with no dual intake. The superseded contract remains historical and is not watched by the new relayer.",
-    "Deployment receipt status is 1 at Sepolia block 11244918. On-chain getters, bytecode, immutable wSOS bridge ownership, zero initial supply and both TVL limits were independently read back after deployment."
+    "The consensus route schedule binds V2 intake to bridgeDomain 0x23e5...67f5 at height 1. The old V1 contract has an empty usable intake interval but remains release-trusted for outstanding wSOS drain.",
+    "Fresh-genesis migration moves exactly 2,510,000 sats from the liquidity allocation to bridge_locked and seeds the three already-paid V1 burn ids. This preserves supply and prevents release replay after reset.",
+    "Deployment receipt status is 1 at Sepolia block 11257872. On-chain getters, bytecode, immutable wSOS bridge ownership, zero initial V2 supply, bridgeDomain and both TVL limits were independently read back after deployment.",
+    "The coordinated cutover and post-reset E2E matrix completed on 2026-07-12. A 1,000,000-sat V2 lock minted once on Sepolia, a finalized 500,000-sat burn released once on SOS, maxDeposit+1 and signed-payload tampering were rejected, and final V2 outstanding supply reconciled to 500,000 sats. Public intake reopened only after required-relayer monitoring, public probe and desktop/mobile smoke were green.",
+    "On 2026-07-14 the SOS validator-set hash no longer matched the V2 contract hash. Node and wallet bridge mutations were disabled with operationsEnabled=false. Users must not lock or burn bridge funds until a proven transition reconciles the hashes and a new operational check is published."
   ]
 }

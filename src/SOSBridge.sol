@@ -47,6 +47,10 @@ contract SOSBridge {
     ///         from another SOS chain/testnet/fork cannot be replayed here.
     uint32 public immutable expectedChainId;
 
+    /// @notice Deployment-unique SOS/Ethereum bridge domain. It binds the SOS
+    ///         lock, proof journal and this exact contract address.
+    bytes32 public immutable bridgeDomain;
+
     /// @notice SOS genesis Unix timestamp (seconds). Anchors the optional claim-deadline clock.
     uint64 public immutable sosGenesisTimestamp;
     /// @notice Nominal SOS block time (seconds); maps a lock's sosBlockHeight to an
@@ -95,32 +99,20 @@ contract SOSBridge {
     struct BurnRecord {
         address burner;
         uint64 amount;
-        bytes32 sosRecipientHash;  // Hash of destination SOS address
-        bool processed;            // Set to true when SOS-side release is confirmed
+        bytes32 sosRecipientHash; // Hash of destination SOS address
+        bool processed; // Set to true when SOS-side release is confirmed
     }
 
     // ─── Events ──────────────────────────────────────────────────
 
     event Deposit(
-        bytes32 indexed lockId,
-        address indexed ethRecipient,
-        uint64 amount,
-        uint64 relayFee,
-        uint64 sosBlockHeight
+        bytes32 indexed lockId, address indexed ethRecipient, uint64 amount, uint64 relayFee, uint64 sosBlockHeight
     );
 
-    event BurnForWithdrawal(
-        uint256 indexed burnId,
-        address indexed burner,
-        uint64 amount,
-        bytes32 sosRecipientHash
-    );
+    event BurnForWithdrawal(uint256 indexed burnId, address indexed burner, uint64 amount, bytes32 sosRecipientHash);
 
     event ValidatorSetUpdated(
-        bytes32 oldValidatorSetHash,
-        bytes32 newValidatorSetHash,
-        uint32 newEpoch,
-        uint64 atSosHeight
+        bytes32 oldValidatorSetHash, bytes32 newValidatorSetHash, uint32 newEpoch, uint64 atSosHeight
     );
 
     // ─── Errors ──────────────────────────────────────────────────
@@ -130,6 +122,7 @@ contract SOSBridge {
     error InvalidBlockHeight();
     error ValidatorSetMismatch();
     error ChainIdMismatch();
+    error BridgeDomainMismatch();
     error ZeroAmount();
     error InsufficientBalance();
     error InvalidRelayFee();
@@ -156,10 +149,7 @@ contract SOSBridge {
         uint64 _maxTvlSats,
         uint64 _maxDepositSats
     ) {
-        if (
-            _claimWindowSecs != 0
-                && (_sosGenesisTimestamp == 0 || _sosBlockTimeSecs == 0)
-        ) {
+        if (_claimWindowSecs != 0 && (_sosGenesisTimestamp == 0 || _sosBlockTimeSecs == 0)) {
             revert InvalidClaimWindowConfig();
         }
         if (_maxTvlSats == 0 || _maxDepositSats == 0 || _maxDepositSats > _maxTvlSats) {
@@ -175,6 +165,8 @@ contract SOSBridge {
         // set back to an epoch at or before genesis.
         currentEpoch = _genesisEpoch;
         expectedChainId = _expectedChainId;
+        bridgeDomain =
+            keccak256(abi.encodePacked("SOS_BRIDGE_DOMAIN_V1", _expectedChainId, block.chainid, address(this)));
         sosGenesisTimestamp = _sosGenesisTimestamp;
         sosBlockTimeSecs = _sosBlockTimeSecs;
         claimWindowSecs = _claimWindowSecs;
@@ -202,6 +194,7 @@ contract SOSBridge {
      *      and types here are the journal layout and MUST match the guest.
      *
      * @param seal                   The Groth16 proof bytes.
+     * @param provenBridgeDomain     Deployment domain parsed from every proven lock.
      * @param blockHash              SOS block hash committed by the proof.
      * @param sosBlockHeight         SOS block height the operations are from.
      * @param provenValidatorSetHash Validator-set hash proven in the receipt.
@@ -211,6 +204,7 @@ contract SOSBridge {
      */
     function processDeposits(
         bytes calldata seal,
+        bytes32 provenBridgeDomain,
         bytes32 blockHash,
         uint64 sosBlockHeight,
         bytes32 provenValidatorSetHash,
@@ -225,23 +219,32 @@ contract SOSBridge {
         // 1. Reconstruct the guest journal, derive its digest, and verify the
         //    proof against the DERIVED digest (RISC Zero journals are SHA-256).
         bytes32 journalDigest = sha256(
-            abi.encode(blockHash, sosBlockHeight, provenValidatorSetHash, epoch, chainId, operations)
+            abi.encode(
+                provenBridgeDomain, blockHash, sosBlockHeight, provenValidatorSetHash, epoch, chainId, operations
+            )
         );
         verifier.verify(seal, batchGuestImageId, journalDigest);
 
-        // 2. The proof must be for THIS SOS chain. chainId is bound into
+        // 2. The proof must target this exact deployment. The domain includes
+        //    both chain ids and address(this), so another contract cannot accept
+        //    the same otherwise-valid lock proof.
+        if (provenBridgeDomain != bridgeDomain) {
+            revert BridgeDomainMismatch();
+        }
+
+        // 3. The proof must be for THIS SOS chain. chainId is bound into
         //    block_hash_v4 (which the QC signs) and committed in the journal, so a
         //    block + QC from another SOS chain/testnet/fork cannot be replayed.
         if (chainId != expectedChainId) {
             revert ChainIdMismatch();
         }
 
-        // 3. The proven validator set must be the one this contract tracks.
+        // 4. The proven validator set must be the one this contract tracks.
         if (provenValidatorSetHash != validatorSetHash) {
             revert ValidatorSetMismatch();
         }
 
-        // 4. Block height must not regress (stale-batch ordering guard). EQUAL
+        // 5. Block height must not regress (stale-batch ordering guard). EQUAL
         //    height IS allowed: the prover pipeline proves ONE lock per receipt,
         //    so two locks included in the SAME SOS block arrive as two batches
         //    with the same sosBlockHeight — under a strict `<=` the second lock
@@ -266,8 +269,7 @@ contract SOSBridge {
     function _checkClaimDeadline(uint64 sosBlockHeight) internal view {
         if (claimWindowSecs == 0) return;
 
-        uint256 lockTime = uint256(sosGenesisTimestamp)
-            + uint256(sosBlockHeight) * uint256(sosBlockTimeSecs);
+        uint256 lockTime = uint256(sosGenesisTimestamp) + uint256(sosBlockHeight) * uint256(sosBlockTimeSecs);
         if (block.timestamp > lockTime + uint256(claimWindowSecs)) {
             revert ClaimWindowExpired();
         }
@@ -292,10 +294,7 @@ contract SOSBridge {
         }
     }
 
-    function _processDepositOperations(
-        BridgeOperation[] calldata operations,
-        uint64 sosBlockHeight
-    ) internal {
+    function _processDepositOperations(BridgeOperation[] calldata operations, uint64 sosBlockHeight) internal {
         for (uint256 i = 0; i < operations.length; i++) {
             BridgeOperation calldata op = operations[i];
 
@@ -319,13 +318,7 @@ contract SOSBridge {
 
             totalMinted += op.amount;
 
-            emit Deposit(
-                op.lockId,
-                op.ethRecipient,
-                mintAmount,
-                op.relayFee,
-                sosBlockHeight
-            );
+            emit Deposit(op.lockId, op.ethRecipient, mintAmount, op.relayFee, sosBlockHeight);
         }
     }
 
@@ -348,12 +341,8 @@ contract SOSBridge {
 
         // Record the burn
         uint256 burnId = burnNonce++;
-        burns[burnId] = BurnRecord({
-            burner: msg.sender,
-            amount: amount,
-            sosRecipientHash: sosRecipientHash,
-            processed: false
-        });
+        burns[burnId] =
+            BurnRecord({burner: msg.sender, amount: amount, sosRecipientHash: sosRecipientHash, processed: false});
 
         emit BurnForWithdrawal(burnId, msg.sender, amount, sosRecipientHash);
     }
@@ -412,9 +401,8 @@ contract SOSBridge {
 
         // 4. Reconstruct the guest journal, derive its digest, and verify the proof
         //    against the DERIVED digest (RISC Zero journals are SHA-256).
-        bytes32 journalDigest = sha256(
-            abi.encode(oldValidatorSetHash, newValidatorSetHash, newEpoch, atSosHeight, chainId)
-        );
+        bytes32 journalDigest =
+            sha256(abi.encode(oldValidatorSetHash, newValidatorSetHash, newEpoch, atSosHeight, chainId));
         verifier.verify(seal, valsetTransitionImageId, journalDigest);
 
         // 5. Advance the tracked set + epoch.
@@ -438,28 +426,20 @@ contract SOSBridge {
         return totalMinted - totalBurned;
     }
 
-    function bridgeLimits() external view returns (
-        uint64 _maxTvlSats,
-        uint64 _maxDepositSats,
-        uint256 _outstandingTvl,
-        uint256 _availableTvl
-    ) {
+    function bridgeLimits()
+        external
+        view
+        returns (uint64 _maxTvlSats, uint64 _maxDepositSats, uint256 _outstandingTvl, uint256 _availableTvl)
+    {
         uint256 outstanding = outstandingTvl();
-        return (
-            maxTvlSats,
-            maxDepositSats,
-            outstanding,
-            uint256(maxTvlSats) - outstanding
-        );
+        return (maxTvlSats, maxDepositSats, outstanding, uint256(maxTvlSats) - outstanding);
     }
 
-    function bridgeStats() external view returns (
-        uint256 _totalMinted,
-        uint256 _totalBurned,
-        uint256 _burnNonce,
-        uint64 _lastHeight,
-        uint32 _epoch
-    ) {
+    function bridgeStats()
+        external
+        view
+        returns (uint256 _totalMinted, uint256 _totalBurned, uint256 _burnNonce, uint64 _lastHeight, uint32 _epoch)
+    {
         return (totalMinted, totalBurned, burnNonce, lastProcessedHeight, currentEpoch);
     }
 }
@@ -471,9 +451,5 @@ interface IRiscZeroVerifier {
     /// @param seal The proof bytes.
     /// @param imageId The expected guest program image ID.
     /// @param journalDigest The hash of the public outputs.
-    function verify(
-        bytes calldata seal,
-        bytes32 imageId,
-        bytes32 journalDigest
-    ) external view;
+    function verify(bytes calldata seal, bytes32 imageId, bytes32 journalDigest) external view;
 }

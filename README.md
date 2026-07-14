@@ -13,6 +13,11 @@
 
 ---
 
+> **Operational status (2026-07-14): paused.** The live SOS validator-set hash
+> does not match the Sepolia V2 contract. Node and wallet bridge mutations are
+> disabled. Do not lock SOS or burn wSOS until a proven validator-set transition
+> is published and the public monitor returns healthy.
+
 ## Overview
 
 The SOS bridge moves value between the **Soul of Satoshi** L1 and Ethereum without a custodian or project-controlled signing committee. Every mint is gated by a **STARK proof of a real SOS event**, wrapped as Groth16 and **verified on-chain** by the RISC Zero verifier. The verifier, guest image IDs, SOS validator-set history, Ethereum sync-committee roots and weak-subjectivity anchors remain explicit security assumptions.
@@ -29,16 +34,21 @@ The SOS bridge moves value between the **Soul of Satoshi** L1 and Ethereum witho
 
 The proof is produced off-chain (a STARK cannot be generated on-chain); the contract only ever **verifies** a seal. This is the production shape: *relayer proves, contract verifies.*
 
-## Active beta controls
+## Deployment controls
 
 - Maximum outstanding bridge TVL: **10,000 SOS** (`1,000,000,000,000` sats).
 - Maximum individual deposit: **1,000 SOS** (`100,000,000,000` sats).
 - Validator-set changes require a proof of the old and new overlap quorums.
 - Deposit and validator-transition replays are rejected on chain.
 - SOS timeout refunds remain disabled until cross-chain claim/refund exclusivity is proven.
-- The active deployment uses a fresh-cutover policy; retired contracts are historical and do not share intake with the current relayer.
+- The V2 deployment uses a fresh-cutover policy; retired contracts are historical and do not share intake with the current relayer.
 
 These contracts are unaudited testnet software. The caps limit exposure; they do not replace an independent audit or an economic-security review.
+
+The Solidity contract has no project-admin pause key. The current operational
+pause is fail-closed at SOS node and wallet admission, while the validator-set
+mismatch prevents V2 deposit proofs from being accepted. Direct wSOS burns must
+also be avoided because releases are disabled on SOS during the pause.
 
 ## Deployed addresses
 
@@ -46,12 +56,16 @@ Current **Sepolia testnet** deployment:
 
 | Component | Address / value |
 |---|---|
-| `SOSBridge` | `0x862Bc5c5BEa4a32020dc450390Fc25d75BE79e93` |
-| `WrappedSOS` | `0x921c533e52Cf9F1c49D0b17252cbE73221FE2FFf` |
+| Status | `paused-validator-set-reconciliation` |
+| `SOSBridge` | `0x79C524691423090350B68be2CfA191d9ad0cF1fD` |
+| `WrappedSOS` | `0x41AAD48EA380C3BD8B2FCa965c30b2da8C7DdAA1` |
 | RISC Zero verifier | `0x7c19C9FEEA4530409404E38249eF30a6AcA2ed23` |
+| Bridge domain | `0x23e5ab115e3de1b8e0f2c93cf172acc319b04f290a0db0a8d3574ba57f4c67f5` |
 | SOS chain ID | `5459795` (`SOS`) |
 
-See [`deployments/sepolia.json`](deployments/sepolia.json) for the canonical image IDs, transaction hashes, caps and current validator-set hash. Addresses may rotate during testnet.
+See [`deployments/sepolia.json`](deployments/sepolia.json) for canonical image
+IDs, transaction hashes, caps, migration evidence and the dated operational
+status. Addresses may rotate during testnet.
 
 ## Build & verify
 
@@ -63,6 +77,17 @@ forge test
 ```
 
 To verify the on-chain bytecode matches this source, compile with the settings in `foundry.toml` and compare against the deployed addresses above (e.g. on Etherscan / Sourcify).
+
+Release tags use the SOS Ed25519 release key. Configure the allowlist committed
+in this repository before verifying a tag:
+
+```bash
+git config gpg.ssh.allowedSignersFile "$PWD/RELEASE_SIGNERS"
+git tag -v v0.2.0-testnet
+```
+
+The expected signing-key fingerprint is
+`SHA256:5Ax7PUTlVR0ZpgrQYNDSjeOu/bR9zZZX7PrVAngS2WY`.
 
 ## Links
 
