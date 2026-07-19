@@ -30,3 +30,6 @@ jobs:
 
       - name: Test bridge contracts
         run: forge test -vvv
+
+      - name: Verify deployment manifest
+        run: python3 script/verify_deployment_manifest.py deployments/sepolia.json

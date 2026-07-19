@@ -13,10 +13,10 @@
 
 ---
 
-> **Operational status (2026-07-14): paused.** The live SOS validator-set hash
-> does not match the Sepolia V2 contract. Node and wallet bridge mutations are
-> disabled. Do not lock SOS or burn wSOS until a proven validator-set transition
-> is published and the public monitor returns healthy.
+> **Operational status (2026-07-19): active capped testnet beta.** Route 2 is
+> reconciled to the live four-validator SOS set. A proven validator-set
+> transition, real transfers in both directions, exact replay rejection and
+> controlled fail-closed recovery passed before node and wallet intake reopened.
 
 ## Overview
 
@@ -45,10 +45,10 @@ The proof is produced off-chain (a STARK cannot be generated on-chain); the cont
 
 These contracts are unaudited testnet software. The caps limit exposure; they do not replace an independent audit or an economic-security review.
 
-The Solidity contract has no project-admin pause key. The current operational
-pause is fail-closed at SOS node and wallet admission, while the validator-set
-mismatch prevents V2 deposit proofs from being accepted. Direct wSOS burns must
-also be avoided because releases are disabled on SOS during the pause.
+The Solidity contract has no project-admin pause key. Operational admission is
+fail-closed at the SOS nodes, wallet and relayer: unhealthy validator, proof,
+RPC or accounting checks disable new intake. The on-chain caps remain the final
+exposure bounds even when admission is enabled.
 
 ## Deployed addresses
 
@@ -56,11 +56,12 @@ Current **Sepolia testnet** deployment:
 
 | Component | Address / value |
 |---|---|
-| Status | `paused-validator-set-reconciliation` |
-| `SOSBridge` | `0x79C524691423090350B68be2CfA191d9ad0cF1fD` |
-| `WrappedSOS` | `0x41AAD48EA380C3BD8B2FCa965c30b2da8C7DdAA1` |
+| Status | `active-capped-public-testnet-beta` |
+| `SOSBridge` | `0xB8863C0c094DE2f3f0C50EF96101b53B7374F0C9` |
+| `WrappedSOS` | `0x131267484Bec89371dA22fe9Ebc8B0C8476Af679` |
 | RISC Zero verifier | `0x7c19C9FEEA4530409404E38249eF30a6AcA2ed23` |
-| Bridge domain | `0x23e5ab115e3de1b8e0f2c93cf172acc319b04f290a0db0a8d3574ba57f4c67f5` |
+| Bridge domain | `0xb706d5afab98a2371bc5593e86be8ee1262f94dff4c1577741e1f506dd1a27ea` |
+| Validator-set epoch / hash | `1113` / `0xd29319e07d34c7c180d2c557e3543fbacf96a7d929095fb47819bad7656459ae` |
 | SOS chain ID | `5459795` (`SOS`) |
 
 See [`deployments/sepolia.json`](deployments/sepolia.json) for canonical image
@@ -83,7 +84,7 @@ in this repository before verifying a tag:
 
 ```bash
 git config gpg.ssh.allowedSignersFile "$PWD/RELEASE_SIGNERS"
-git tag -v v0.2.0-testnet
+git tag -v v0.3.2-testnet
 ```
 
 The expected signing-key fingerprint is
