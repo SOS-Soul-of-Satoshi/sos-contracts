@@ -84,11 +84,13 @@ in this repository before verifying a tag:
 
 ```bash
 git config gpg.ssh.allowedSignersFile "$PWD/RELEASE_SIGNERS"
-git tag -v v0.3.2-testnet
+git tag -v v0.3.2-testnet.1
 ```
 
-The expected signing-key fingerprint is
-`SHA256:5Ax7PUTlVR0ZpgrQYNDSjeOu/bR9zZZX7PrVAngS2WY`.
+The active signing-key fingerprint is
+`SHA256:c9hqz7F4dn6rWUF7ABbG8pLxJ9R45vEA95buNaVjuNE`. The retired v1 key remains
+in `RELEASE_SIGNERS` only so the historical `v0.2.0-testnet` and superseded
+`v0.3.2-testnet` signatures remain independently verifiable.
 
 ## Links
 
