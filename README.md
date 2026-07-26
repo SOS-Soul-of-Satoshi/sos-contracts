@@ -98,6 +98,10 @@ in `RELEASE_SIGNERS` only so the historical `v0.2.0-testnet` and superseded
 - 🖥️ Node — **[sos-node](https://github.com/SOS-Soul-of-Satoshi/sos-node)**
 - 🏛️ Organization — **[SOS-Soul-of-Satoshi](https://github.com/SOS-Soul-of-Satoshi)**
 
+- Whitepaper V2 - **[interactive specification](https://soulofsatoshi.com/wp/)**
+- Bridge security model - **[proof-based Ethereum bridge](https://soulofsatoshi.com/ethereum-bridge)**
+- Public testnet - **[join and test](https://soulofsatoshi.com/testnet)**
+
 ## License
 
 MIT — see [`LICENSE`](LICENSE). Published for transparency and on-chain verification.
